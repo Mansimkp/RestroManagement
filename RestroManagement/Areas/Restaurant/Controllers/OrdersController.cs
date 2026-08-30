@@ -89,6 +89,29 @@ namespace RestroManagement.Areas.Restaurant.Controllers
         }
 
         [HttpPost]
+        public async Task<IActionResult> UpdateStatus(int id, DbModels.OrderStatus status, string? returnUrl)
+        {
+            var merchantId = _accountService.GetLoggedInUserMerchantId() ?? 0;
+            var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == id && o.MerchantId == merchantId);
+            if (order != null)
+            {
+                order.Status = status;
+                await _context.SaveChangesAsync();
+
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    return Json(new { success = true, status = status.ToString() });
+                }
+            }
+
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
             var merchantId = _accountService.GetLoggedInUserMerchantId() ?? 0;

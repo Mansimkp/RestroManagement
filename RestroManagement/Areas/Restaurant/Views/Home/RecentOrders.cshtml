@@ -57,6 +57,7 @@
                         <th>Order Items</th>
                         <th>Date</th>
                         <th>Total</th>
+                        <th>Status</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -75,25 +76,68 @@
                             }
                             else if (item.Items.Count == 1)
                             {
-                                <td>@item.Items.First().FoodItem.Name</td>
+                                <td>@item.Items.First()?.FoodItem?.Name</td>
                             }
                             else
                             {
                                 <td>
-                                    @item.Items.First().FoodItem.Name (+@(item.Items.Count - 1))
+                                    @item.Items.First()?.FoodItem?.Name (+@(item.Items.Count - 1))
                                 </td>
                             }
 
                             <td>@item.OrderDate.ToString("g")</td>
                             <td>₹@item.OrderTotal</td>
+                            <td>
+                                @switch (item.Status)
+                                {
+                                    case RestroManagement.DbModels.OrderStatus.Pending:
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-clock-history"></i> Pending</span>
+                                        break;
+                                    case RestroManagement.DbModels.OrderStatus.Accepted:
+                                        <span class="badge bg-primary"><i class="bi bi-check-circle"></i> Accepted</span>
+                                        break;
+                                    case RestroManagement.DbModels.OrderStatus.Preparing:
+                                        <span class="badge bg-info text-dark"><i class="bi bi-fire"></i> Preparing</span>
+                                        break;
+                                    case RestroManagement.DbModels.OrderStatus.Ready:
+                                        <span class="badge bg-info"><i class="bi bi-bag-check"></i> Ready</span>
+                                        break;
+                                    case RestroManagement.DbModels.OrderStatus.Completed:
+                                        <span class="badge bg-success"><i class="bi bi-check2-all"></i> Completed</span>
+                                        break;
+                                    case RestroManagement.DbModels.OrderStatus.Cancelled:
+                                        <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Cancelled</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary">@item.Status</span>
+                                        break;
+                                }
+                            </td>
 
                             <td class="text-end">
+                                @if (item.Status == RestroManagement.DbModels.OrderStatus.Pending)
+                                {
+                                    <form asp-area="Restaurant" asp-controller="Orders" asp-action="UpdateStatus" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="status" value="@((int)RestroManagement.DbModels.OrderStatus.Accepted)" />
+                                        <button type="submit" class="btn btn-sm btn-success me-1" title="Accept Order">
+                                            <i class="bi bi-check-lg"></i> Accept
+                                        </button>
+                                    </form>
+                                    <form asp-area="Restaurant" asp-controller="Orders" asp-action="UpdateStatus" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="status" value="@((int)RestroManagement.DbModels.OrderStatus.Cancelled)" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger me-1" title="Reject Order" onclick="return confirm('Reject this order?')">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </form>
+                                }
                                 
                                 <a asp-area="Restaurant"
                                        asp-controller="Orders"
                                        asp-action="dashboarddetails"
-                                          asp-route-id="@item.Id"
-                                        class="btn btn-sm btn-outline-info me-2">
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-info me-1">
                                            View
                                 </a>
                             
@@ -104,7 +148,7 @@
                     @if (!Model.Any())
                     {
                         <tr>
-                            <td colspan="7" class="text-center">
+                            <td colspan="8" class="text-center">
                                 No orders found.
                             </td>
                         </tr>

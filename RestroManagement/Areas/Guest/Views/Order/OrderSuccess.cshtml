@@ -77,12 +77,33 @@
 
                 <!-- Receipt details -->
                 <div class="card-body p-3 p-sm-5">
-                    <div class="row mb-4">
-                        <div class="col-sm-6">
+                    <div class="row mb-4 align-items-center">
+                        <div class="col-sm-4">
                             <span class="text-muted small">ORDER NUMBER</span>
                             <h5 class="fw-bold text-dark">#RESTRO-@Model.Id</h5>
                         </div>
-                        <div class="col-sm-6 text-sm-end">
+                        <div class="col-sm-4 text-sm-center my-2 my-sm-0">
+                            <span class="text-muted small d-block">STATUS</span>
+                            @switch (Model.Status)
+                            {
+                                case RestroManagement.DbModels.OrderStatus.Pending:
+                                    <span class="badge bg-warning text-dark px-3 py-2"><i class="bi bi-clock"></i> Order Placed</span>
+                                    break;
+                                case RestroManagement.DbModels.OrderStatus.Accepted:
+                                    <span class="badge bg-primary px-3 py-2"><i class="bi bi-check-circle"></i> Accepted</span>
+                                    break;
+                                case RestroManagement.DbModels.OrderStatus.Preparing:
+                                    <span class="badge bg-info text-dark px-3 py-2"><i class="bi bi-fire"></i> Preparing</span>
+                                    break;
+                                case RestroManagement.DbModels.OrderStatus.Completed:
+                                    <span class="badge bg-success px-3 py-2"><i class="bi bi-check2-all"></i> Delivered</span>
+                                    break;
+                                default:
+                                    <span class="badge bg-secondary px-3 py-2">@Model.Status</span>
+                                    break;
+                            }
+                        </div>
+                        <div class="col-sm-4 text-sm-end">
                             <span class="text-muted small">DATE & TIME</span>
                             <h5 class="fw-bold text-dark">@Model.OrderDate.ToString("dd MMM yyyy, hh:mm tt")</h5>
                         </div>

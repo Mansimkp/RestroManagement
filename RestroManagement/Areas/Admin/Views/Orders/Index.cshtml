@@ -17,6 +17,7 @@
 					<th>OrderItem</th>
 					<th>Date</th>
 					<th>Total</th>
+					<th>Status</th>
 					<th class="text-end">Actions</th>
 				</tr>
 			</thead>
@@ -34,18 +35,44 @@
 						else if (item.Items.Count == 1)
 						{
 							<td>
-								@item.Items.FirstOrDefault().FoodItem.Name  
+								@item.Items.FirstOrDefault()?.FoodItem?.Name  
 							</td>
 						}
 						else
 						{
 							<td>
-								@item.Items.FirstOrDefault().FoodItem.Name + @(item.Items.Count() - 1)
+								@item.Items.FirstOrDefault()?.FoodItem?.Name + @(item.Items.Count() - 1)
 							</td>
 						}
 
 						<td>@item.OrderDate.ToString("g")</td>
 						<td>₹@item.OrderTotal</td>
+						<td>
+							@switch (item.Status)
+							{
+								case RestroManagement.DbModels.OrderStatus.Pending:
+									<span class="badge bg-warning text-dark"><i class="bi bi-clock-history"></i> Pending</span>
+									break;
+								case RestroManagement.DbModels.OrderStatus.Accepted:
+									<span class="badge bg-primary"><i class="bi bi-check-circle"></i> Accepted</span>
+									break;
+								case RestroManagement.DbModels.OrderStatus.Preparing:
+									<span class="badge bg-info text-dark"><i class="bi bi-fire"></i> Preparing</span>
+									break;
+								case RestroManagement.DbModels.OrderStatus.Ready:
+									<span class="badge bg-info"><i class="bi bi-bag-check"></i> Ready</span>
+									break;
+								case RestroManagement.DbModels.OrderStatus.Completed:
+									<span class="badge bg-success"><i class="bi bi-check2-all"></i> Completed</span>
+									break;
+								case RestroManagement.DbModels.OrderStatus.Cancelled:
+									<span class="badge bg-danger"><i class="bi bi-x-circle"></i> Cancelled</span>
+									break;
+								default:
+									<span class="badge bg-secondary">@item.Status</span>
+									break;
+							}
+						</td>
 						<td class="text-end">
 							<a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info me-2">
 								<i class="bi bi-eye"></i> View
@@ -60,7 +87,7 @@
 				}
 				@if (!Model.Any())
 				{
-					<tr><td colspan="7" class="text-center py-5 text-muted">No orders found.</td></tr>
+					<tr><td colspan="8" class="text-center py-5 text-muted">No orders found.</td></tr>
 				}
 			</tbody>
 		</table>

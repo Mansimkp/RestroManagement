@@ -10,7 +10,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews().AddRazorRuntimeCompilation();
 builder.Services.AddDbContext<AppDBContext>(options =>
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString("LiveDB")));
+        builder.Configuration.GetConnectionString("DefaultConStr")
+        ?? builder.Configuration.GetConnectionString("LiveDB")
+        ?? builder.Configuration.GetConnectionString("AppDBContext")));
 
 builder.Services.AddIdentity<AppUser, IdentityRole<int>>(options =>
 {

@@ -4,6 +4,16 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace RestroManagement.DbModels
 {
+    public enum OrderStatus
+    {
+        Pending = 0,
+        Accepted = 1,
+        Preparing = 2,
+        Ready = 3,
+        Completed = 4,
+        Cancelled = 5
+    }
+
     public class Order
     {
         [Key]
@@ -22,6 +32,7 @@ namespace RestroManagement.DbModels
         public string MobileNumber { get; set; } = string.Empty;
         public List<OrderItem> Items { get; set; } = new List<OrderItem>();
         public DateTime OrderDate { get; set; }
+        public OrderStatus Status { get; set; } = OrderStatus.Pending;
         [NotMapped]
         public float TotalPrice
         {

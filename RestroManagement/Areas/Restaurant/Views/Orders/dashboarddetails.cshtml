@@ -1,14 +1,42 @@
-﻿@model RestroManagement.DbModels.Order
+@model RestroManagement.DbModels.Order
 
 @{
     ViewData["Title"] = "Order Details";
 }
 
-<div class="mb-4">
-    <a asp-action="Index" class="btn btn-link p-0 text-decoration-none text-muted mb-2">
-        <i class="bi bi-arrow-left"></i> Back to Dashboard
-    </a>
-    <h2 class="fw-bold">Order #@Model.Id</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-link p-0 text-decoration-none text-muted mb-2">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+        <h2 class="fw-bold mb-0">Order #@Model.Id</h2>
+    </div>
+    <div>
+        @switch (Model.Status)
+        {
+            case RestroManagement.DbModels.OrderStatus.Pending:
+                <span class="badge bg-warning text-dark fs-6 px-3 py-2"><i class="bi bi-clock-history"></i> Pending Approval</span>
+                break;
+            case RestroManagement.DbModels.OrderStatus.Accepted:
+                <span class="badge bg-primary fs-6 px-3 py-2"><i class="bi bi-check-circle"></i> Order Accepted</span>
+                break;
+            case RestroManagement.DbModels.OrderStatus.Preparing:
+                <span class="badge bg-info text-dark fs-6 px-3 py-2"><i class="bi bi-fire"></i> Food Preparing</span>
+                break;
+            case RestroManagement.DbModels.OrderStatus.Ready:
+                <span class="badge bg-info fs-6 px-3 py-2"><i class="bi bi-bag-check"></i> Ready for Pickup / Delivery</span>
+                break;
+            case RestroManagement.DbModels.OrderStatus.Completed:
+                <span class="badge bg-success fs-6 px-3 py-2"><i class="bi bi-check2-all"></i> Order Completed</span>
+                break;
+            case RestroManagement.DbModels.OrderStatus.Cancelled:
+                <span class="badge bg-danger fs-6 px-3 py-2"><i class="bi bi-x-circle"></i> Order Cancelled</span>
+                break;
+            default:
+                <span class="badge bg-secondary fs-6 px-3 py-2">@Model.Status</span>
+                break;
+        }
+    </div>
 </div>
 
 <div class="row">
@@ -51,6 +79,76 @@
             <p class="fw-bold mb-3">@Model.MobileNumber</p>
             <p class="mb-1 text-muted">Order Date</p>
             <p class="fw-bold">@Model.OrderDate.ToString("F")</p>
+        </div>
+
+        <div class="card p-4 mb-4 border-0 shadow-sm">
+            <h5 class="fw-bold mb-3">Order Actions</h5>
+            <div class="d-grid gap-2">
+                @if (Model.Status == RestroManagement.DbModels.OrderStatus.Pending)
+                {
+                    <form asp-action="UpdateStatus" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="status" value="@((int)RestroManagement.DbModels.OrderStatus.Accepted)" />
+                        <input type="hidden" name="returnUrl" value="@Url.Action("dashboarddetails", "Orders", new { id = Model.Id })" />
+                        <button type="submit" class="btn btn-success w-100 py-2">
+                            <i class="bi bi-check-circle me-1"></i> Accept Order
+                        </button>
+                    </form>
+                    <form asp-action="UpdateStatus" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="status" value="@((int)RestroManagement.DbModels.OrderStatus.Cancelled)" />
+                        <input type="hidden" name="returnUrl" value="@Url.Action("dashboarddetails", "Orders", new { id = Model.Id })" />
+                        <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('Reject this order?')">
+                            <i class="bi bi-x-circle me-1"></i> Reject Order
+                        </button>
+                    </form>
+                }
+                else if (Model.Status == RestroManagement.DbModels.OrderStatus.Accepted)
+                {
+                    <form asp-action="UpdateStatus" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="status" value="@((int)RestroManagement.DbModels.OrderStatus.Preparing)" />
+                        <input type="hidden" name="returnUrl" value="@Url.Action("dashboarddetails", "Orders", new { id = Model.Id })" />
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="bi bi-fire me-1"></i> Start Preparing
+                        </button>
+                    </form>
+                }
+                else if (Model.Status == RestroManagement.DbModels.OrderStatus.Preparing)
+                {
+                    <form asp-action="UpdateStatus" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="status" value="@((int)RestroManagement.DbModels.OrderStatus.Ready)" />
+                        <input type="hidden" name="returnUrl" value="@Url.Action("dashboarddetails", "Orders", new { id = Model.Id })" />
+                        <button type="submit" class="btn btn-info text-white w-100 py-2">
+                            <i class="bi bi-bag-check me-1"></i> Mark as Ready
+                        </button>
+                    </form>
+                }
+                else if (Model.Status == RestroManagement.DbModels.OrderStatus.Ready)
+                {
+                    <form asp-action="UpdateStatus" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="status" value="@((int)RestroManagement.DbModels.OrderStatus.Completed)" />
+                        <input type="hidden" name="returnUrl" value="@Url.Action("dashboarddetails", "Orders", new { id = Model.Id })" />
+                        <button type="submit" class="btn btn-success w-100 py-2">
+                            <i class="bi bi-check2-all me-1"></i> Mark as Completed
+                        </button>
+                    </form>
+                }
+                else if (Model.Status == RestroManagement.DbModels.OrderStatus.Completed)
+                {
+                    <div class="alert alert-success text-center mb-0 py-2">
+                        <i class="bi bi-check-circle-fill me-1"></i> Completed
+                    </div>
+                }
+                else if (Model.Status == RestroManagement.DbModels.OrderStatus.Cancelled)
+                {
+                    <div class="alert alert-danger text-center mb-0 py-2">
+                        <i class="bi bi-x-circle-fill me-1"></i> Cancelled
+                    </div>
+                }
+            </div>
         </div>
 
         <div class="card p-4 bg-light">

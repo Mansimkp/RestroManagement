@@ -62,6 +62,7 @@ namespace RestroManagement.Areas.Restaurant.Controllers
             ViewBag.FoodItemCount = await _context.Fooditems.CountAsync(f => f.MerchantId == merchantId);
             ViewBag.CategoryCount = await _context.MenuCategories.CountAsync();
             ViewBag.OrderCount = await _context.Orders.CountAsync(o => o.MerchantId == merchantId);
+            ViewBag.PendingOrders = await _context.Orders.CountAsync(o => o.MerchantId == merchantId && o.Status == DbModels.OrderStatus.Pending);
             ViewBag.TotalRevenue = await _context.OrderItems
                 .Include(oi => oi.Order)
                 .Where(oi => oi.Order!.MerchantId == merchantId)

@@ -209,7 +209,7 @@ namespace RestroManagement.Areas.Guest.Controllers
             // Populate portion options for editing in cart
             foreach (var item in cart)
             {
-                var foodItem = dBContext.Fooditems
+                FoodItem? foodItem = dBContext.Fooditems
                     .Include(f => f.Portions)
                     .FirstOrDefault(f => f.Id == item.FoodItemId);
 

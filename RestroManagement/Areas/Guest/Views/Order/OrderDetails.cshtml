@@ -25,9 +25,35 @@
                 </div>
                 <div class="col-md-6 text-md-end">
                     <h5>Order #@Model.Id</h5>
-                    <h4 class="text-success">
+                    <h4 class="text-success mb-2">
                         ₹@Model.OrderTotal
                     </h4>
+                    <div>
+                        @switch (Model.Status)
+                        {
+                            case RestroManagement.DbModels.OrderStatus.Pending:
+                                <span class="badge bg-warning text-dark px-3 py-2 fs-6"><i class="bi bi-clock"></i> Order Placed (Pending)</span>
+                                break;
+                            case RestroManagement.DbModels.OrderStatus.Accepted:
+                                <span class="badge bg-primary px-3 py-2 fs-6"><i class="bi bi-check-circle"></i> Accepted by Restaurant</span>
+                                break;
+                            case RestroManagement.DbModels.OrderStatus.Preparing:
+                                <span class="badge bg-info text-dark px-3 py-2 fs-6"><i class="bi bi-fire"></i> Being Prepared</span>
+                                break;
+                            case RestroManagement.DbModels.OrderStatus.Ready:
+                                <span class="badge bg-info px-3 py-2 fs-6"><i class="bi bi-bag-check"></i> Ready</span>
+                                break;
+                            case RestroManagement.DbModels.OrderStatus.Completed:
+                                <span class="badge bg-success px-3 py-2 fs-6"><i class="bi bi-check2-all"></i> Delivered / Completed</span>
+                                break;
+                            case RestroManagement.DbModels.OrderStatus.Cancelled:
+                                <span class="badge bg-danger px-3 py-2 fs-6"><i class="bi bi-x-circle"></i> Cancelled</span>
+                                break;
+                            default:
+                                <span class="badge bg-secondary px-3 py-2 fs-6">@Model.Status</span>
+                                break;
+                        }
+                    </div>
                 </div>
             </div>
         </div>
