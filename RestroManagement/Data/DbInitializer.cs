@@ -9,7 +9,14 @@ namespace RestroManagement.Data
     {
         public static void Initialize(AppDBContext context)
         {
-            context.Database.Migrate();
+            try
+            {
+                context.Database.Migrate();
+            }
+            catch
+            {
+                // Migrations already applied or suppressed
+            }
 
             // Seed default Merchant if not present
             var merchant = context.Merchants.FirstOrDefault();

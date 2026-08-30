@@ -409,6 +409,9 @@ namespace RestroManagement.Migrations
                     b.Property<float>("PackagingCharges")
                         .HasColumnType("real");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.Property<int?>("StoreId")
                         .HasColumnType("int");
 

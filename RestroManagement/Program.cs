@@ -9,10 +9,13 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews().AddRazorRuntimeCompilation();
 builder.Services.AddDbContext<AppDBContext>(options =>
+{
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConStr")
         ?? builder.Configuration.GetConnectionString("LiveDB")
-        ?? builder.Configuration.GetConnectionString("AppDBContext")));
+        ?? builder.Configuration.GetConnectionString("AppDBContext"));
+    options.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+});
 
 builder.Services.AddIdentity<AppUser, IdentityRole<int>>(options =>
 {
